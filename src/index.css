@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Keep this file minimal; layout/colors live in React via Tailwind classes. */
 html,
 body,
 #root {

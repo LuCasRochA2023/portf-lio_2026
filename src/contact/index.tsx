@@ -1,5 +1,6 @@
 import emailjs from '@emailjs/browser'
 import { useMemo, useRef, useState } from 'react'
+import { useI18n } from '../i18n'
 
 function getSaoPauloDayKey(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -72,6 +73,7 @@ function ButtonLink({
 }
 
 export function Contact() {
+  const { lang, t } = useI18n()
   const [status, setStatus] = useState<
     | { state: 'idle' }
     | { state: 'sending' }
@@ -106,8 +108,7 @@ export function Contact() {
     if (!isConfigured) {
       setStatus({
         state: 'error',
-        message:
-          'EmailJS não configurado. Defina VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, VITE_EMAILJS_PUBLIC_KEY e VITE_EMAILJS_TO_EMAIL.',
+        message: t('contact.error.config'),
       })
       return
     }
@@ -118,8 +119,7 @@ export function Contact() {
     if (sentToday >= 3) {
       setStatus({
         state: 'error',
-        message:
-          'Limite diário atingido: você só pode enviar 3 mensagens por dia com este e-mail. Tente novamente amanhã.',
+        message: t('contact.error.limit'),
       })
       return
     }
@@ -152,7 +152,7 @@ export function Contact() {
           ? `${maybe.text}${typeof maybe?.status === 'number' ? ` (status ${maybe.status})` : ''}`
           : err instanceof Error
             ? err.message
-            : 'Falha ao enviar. Tente novamente.'
+            : t('contact.error.generic')
       setStatus({ state: 'error', message })
       if (import.meta.env.DEV) {
         // eslint-disable-next-line no-console
@@ -165,14 +165,16 @@ export function Contact() {
 
   return (
     <section id="contato" className="scroll-mt-24">
-      <h2 className="text-balance text-2xl font-semibold tracking-tight">Contato</h2>
+      <h2 className="text-balance text-2xl font-semibold tracking-tight">
+        {t('contact.title')}
+      </h2>
 
       <div className="mt-4 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 sm:p-6">
         <p className="text-pretty text-base font-medium text-zinc-100">
-          Precisa de soluções para seu negocio mobile ou web? Entre em contato
+          {t('contact.lead')}
         </p>
         <p className="mt-2 max-w-2xl text-pretty text-sm text-zinc-300">
-          Me chame e vamos conversar sobre o que você precisa construir.
+          {t('contact.sublead')}
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -185,28 +187,28 @@ export function Contact() {
             <input
               type="hidden"
               name="time"
-              value={new Date().toLocaleString('pt-BR', {
+              value={new Date().toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US', {
                 timeZone: 'America/Sao_Paulo',
               })}
             />
 
             <div className="grid gap-2">
               <label htmlFor="name" className="text-sm font-medium text-zinc-200">
-                Nome
+                {t('contact.name')}
               </label>
               <input
                 id="name"
                 name="name"
                 required
                 className="h-11 rounded-lg bg-zinc-950/40 px-3 text-sm text-zinc-50 ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-sky-400"
-                placeholder="Seu nome"
+                placeholder={t('contact.name.placeholder')}
                 autoComplete="name"
               />
             </div>
 
             <div className="grid gap-2">
               <label htmlFor="email" className="text-sm font-medium text-zinc-200">
-                E-mail
+                {t('contact.email')}
               </label>
               {/* Template expects {{email}} */}
               <input type="hidden" name="email" value={emailValue} />
@@ -218,14 +220,14 @@ export function Contact() {
                 value={emailValue}
                 onChange={(e) => setEmailValue(e.currentTarget.value)}
                 className="h-11 rounded-lg bg-zinc-950/40 px-3 text-sm text-zinc-50 ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-sky-400"
-                placeholder="voce@exemplo.com"
+                placeholder={t('contact.email.placeholder')}
                 autoComplete="email"
               />
             </div>
 
             <div className="grid gap-2">
               <label htmlFor="message" className="text-sm font-medium text-zinc-200">
-                Mensagem
+                {t('contact.message')}
               </label>
               <textarea
                 id="message"
@@ -233,7 +235,7 @@ export function Contact() {
                 required
                 rows={5}
                 className="rounded-lg bg-zinc-950/40 p-3 text-sm text-zinc-50 ring-1 ring-white/10 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-sky-400"
-                placeholder="Como posso te ajudar?"
+                placeholder={t('contact.message.placeholder')}
               />
             </div>
 
@@ -243,12 +245,14 @@ export function Contact() {
                 disabled={!isConfigured || status.state === 'sending'}
                 className="inline-flex items-center justify-center rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {status.state === 'sending' ? 'Enviando…' : 'Enviar mensagem'}
+                {status.state === 'sending'
+                  ? t('contact.sending')
+                  : t('contact.submit')}
               </button>
 
               {status.state === 'sent' ? (
                 <span className="text-sm font-medium text-emerald-300">
-                  Mensagem enviada com sucesso!
+                  {t('contact.sent')}
                 </span>
               ) : status.state === 'error' ? (
                 <span className="text-sm font-medium text-rose-300">
@@ -259,15 +263,16 @@ export function Contact() {
 
             {!isConfigured ? (
               <p className="text-xs text-zinc-400">
-                Configure o EmailJS (incluindo <code className="text-zinc-300">VITE_EMAILJS_TO_EMAIL</code>)
-                para habilitar o envio.
+                {t('contact.emailjs.hint.prefix')}
+                <code className="text-zinc-300">VITE_EMAILJS_TO_EMAIL</code>
+                {t('contact.emailjs.hint.suffix')}
               </p>
             ) : null}
           </form>
 
           <div className="grid content-start gap-3">
             <p className="text-sm text-zinc-300">
-              Prefere falar por redes? Me encontre aqui:
+              {t('contact.social')}
             </p>
             <div className="flex flex-wrap gap-3">
               {CONTACT_LINKS.map((l) => (

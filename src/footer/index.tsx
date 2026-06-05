@@ -1,3 +1,5 @@
+import { useI18n } from '../i18n'
+
 const YEAR = new Date().getFullYear()
 
 type FooterLink = {
@@ -12,6 +14,7 @@ const LINKS: FooterLink[] = [
 ]
 
 export function Footer() {
+  const { t } = useI18n()
   return (
     <footer className="mt-16 border-t border-white/10">
       <div className="mx-auto max-w-6xl px-4 py-10">
@@ -29,7 +32,7 @@ export function Footer() {
               </span>
             </a>
             <p className="mt-2 text-sm text-zinc-400">
-              © {YEAR} Lucas Rocha. Todos os direitos reservados.
+              © {YEAR} Lucas Rocha. {t('footer.rights')}
             </p>
           </div>
 
@@ -52,7 +55,7 @@ export function Footer() {
               href="#inicio"
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-sky-400"
             >
-              Voltar ao topo
+              {t('footer.backTop')}
               <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
                 <path
                   d="M12 5l7 7M12 5L5 12M12 5v14"

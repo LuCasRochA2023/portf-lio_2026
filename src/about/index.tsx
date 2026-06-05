@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n'
 
 const PHOTO_SRC = '/lucas-rocha.jpg'
 
 export function About() {
+  const { t } = useI18n()
   const [photoOk, setPhotoOk] = useState(true)
 
   return (
@@ -15,7 +17,7 @@ export function About() {
               {photoOk ? (
                 <img
                   src={PHOTO_SRC}
-                  alt="Foto de perfil de Lucas Rocha"
+                  alt={t('about.photo.alt')}
                   className="h-full w-full object-cover"
                   loading="lazy"
                   onError={() => setPhotoOk(false)}
@@ -36,11 +38,10 @@ export function About() {
 
         <div>
           <h2 className="text-balance text-2xl font-semibold tracking-tight">
-            Sobre mim
+            {t('about.title')}
           </h2>
           <p className="mt-3 max-w-2xl text-pretty text-zinc-300">
-        Desenvolvedor com experiência em desenvolvimento front-end e mobile,
-        com sólidos conhecimentos em Flutter, React, JavaScript, Node.js e PostgreSQL. Bacharelado em Engenharia de Software no Centro Universitário da Grande Dourados.
+            {t('about.bio')}
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2">
@@ -68,13 +69,13 @@ export function About() {
               href="#projetos"
               className="inline-flex items-center justify-center rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-sky-400"
             >
-              Ver projetos
+              {t('about.viewProjects')}
             </a>
             <a
               href="#contato"
               className="inline-flex items-center justify-center rounded-lg bg-white/5 px-4 py-2 text-sm font-semibold text-zinc-50 ring-1 ring-white/10 transition hover:bg-white/10"
             >
-              Entrar em contato
+              {t('about.contact')}
             </a>
           </div>
         </div>

@@ -1,20 +1,21 @@
 import { useEffect, useId, useState } from 'react'
+import { useI18n } from '../i18n'
 
 type NavItem = {
   label: string
   href: string
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { label: 'Início', href: '#inicio' },
-  { label: 'Sobre', href: '#sobre' },
-  { label: 'Projetos', href: '#projetos' },
-  { label: 'Contato', href: '#contato' },
-]
-
 export function Header() {
+  const { lang, setLang, t } = useI18n()
   const [open, setOpen] = useState(false)
   const mobileNavId = useId()
+  const navItems: NavItem[] = [
+    { label: t('header.nav.home'), href: '#inicio' },
+    { label: t('header.nav.about'), href: '#sobre' },
+    { label: t('header.nav.projects'), href: '#projetos' },
+    { label: t('header.nav.contact'), href: '#contato' },
+  ]
 
   useEffect(() => {
     if (!open) return
@@ -42,7 +43,7 @@ export function Header() {
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-zinc-50 shadow-lg ring-1 ring-white/10"
       >
-        Pular para o conteúdo
+        {t('header.skip')}
       </a>
 
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -50,7 +51,7 @@ export function Header() {
           <a
             href="#inicio"
             className="group inline-flex items-center gap-2 font-semibold tracking-tight text-zinc-50"
-            aria-label="Ir para o início"
+            aria-label={t('header.brand')}
           >
             <span className="grid size-9 place-items-center rounded-xl bg-white/10 ring-1 ring-white/10 transition group-hover:bg-white/15">
               <span className="text-sm font-bold text-zinc-50">LR</span>
@@ -61,8 +62,11 @@ export function Header() {
           </a>
         </div>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Navegação principal">
-          {NAV_ITEMS.map((item) => (
+        <nav
+          className="hidden items-center gap-1 md:flex"
+          aria-label={t('header.nav.label')}
+        >
+          {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
@@ -75,8 +79,34 @@ export function Header() {
             href="#contato"
             className="ml-2 inline-flex items-center justify-center rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-sky-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
           >
-            Fale comigo
+            {t('header.cta')}
           </a>
+          <div className="ml-2 flex items-center gap-1 rounded-lg bg-white/5 p-1 ring-1 ring-white/10">
+            <button
+              type="button"
+              onClick={() => setLang('pt')}
+              className={`rounded-md px-2 py-1 text-xs font-semibold transition ${
+                lang === 'pt'
+                  ? 'bg-sky-500 text-zinc-950'
+                  : 'text-zinc-200 hover:text-zinc-50'
+              }`}
+              aria-label={`${t('header.lang.label')}: PT`}
+            >
+              {t('header.lang.pt')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`rounded-md px-2 py-1 text-xs font-semibold transition ${
+                lang === 'en'
+                  ? 'bg-sky-500 text-zinc-950'
+                  : 'text-zinc-200 hover:text-zinc-50'
+              }`}
+              aria-label={`${t('header.lang.label')}: EN`}
+            >
+              {t('header.lang.en')}
+            </button>
+          </div>
         </nav>
 
         <button
@@ -86,7 +116,9 @@ export function Header() {
           aria-controls={mobileNavId}
           onClick={() => setOpen((v) => !v)}
         >
-          <span className="sr-only">{open ? 'Fechar menu' : 'Abrir menu'}</span>
+          <span className="sr-only">
+            {open ? t('header.menu.close') : t('header.menu.open')}
+          </span>
           {open ? (
             <svg viewBox="0 0 24 24" className="size-5" fill="none" aria-hidden="true">
               <path
@@ -115,16 +147,19 @@ export function Header() {
           <button
             type="button"
             className="fixed inset-0 z-40 cursor-default bg-black/40"
-            aria-label="Fechar menu"
+            aria-label={t('header.menu.close')}
             onClick={() => setOpen(false)}
           />
           <div
             id={mobileNavId}
             className="absolute left-0 right-0 top-16 z-50 border-b border-white/10 bg-zinc-950/95 backdrop-blur supports-[backdrop-filter]:bg-zinc-950/80"
           >
-            <nav className="mx-auto max-w-6xl px-4 py-3" aria-label="Navegação móvel">
+            <nav
+              className="mx-auto max-w-6xl px-4 py-3"
+              aria-label={t('header.nav.mobile')}
+            >
               <div className="grid gap-1">
-                {NAV_ITEMS.map((item) => (
+                {navItems.map((item) => (
                   <a
                     key={item.href}
                     href={item.href}
@@ -139,8 +174,32 @@ export function Header() {
                   onClick={onNavClick}
                   className="mt-1 inline-flex items-center justify-center rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-sky-400"
                 >
-                  Fale comigo
+                  {t('header.cta')}
                 </a>
+                <div className="mt-1 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLang('pt')}
+                    className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                      lang === 'pt'
+                        ? 'bg-white/10 text-zinc-50'
+                        : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {t('header.lang.pt')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLang('en')}
+                    className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                      lang === 'en'
+                        ? 'bg-white/10 text-zinc-50'
+                        : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {t('header.lang.en')}
+                  </button>
+                </div>
               </div>
             </nav>
           </div>
